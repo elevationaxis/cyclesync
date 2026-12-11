@@ -1,244 +1,31 @@
-import { Switch, Route, useLocation } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-import AppNavigation from "@/components/AppNavigation";
-import Dashboard from "@/pages/Dashboard";
-import CheckInPage from "@/pages/CheckInPage";
-import ChatPage from "@/pages/ChatPage";
-import LearnPage from "@/pages/LearnPage";
-import PartnerViewPage from "@/pages/PartnerViewPage";
-// import RitualsPage from "@/pages/RitualsPage"; // hidden until ready
-import PartnerSupportPage from "@/pages/PartnerSupportPage";
-// import CommunityPage from "@/pages/CommunityPage"; // hidden until ready
-import CalendarPage from "@/pages/CalendarPage";
-import SettingsPage from "@/pages/SettingsPage";
-import SpoonTrackerPage from "@/pages/SpoonTrackerPage";
-import LandingPage from "@/pages/LandingPage";
-import OnboardingPage from "@/pages/OnboardingPage";
-import PartnerBriefPage from "@/pages/PartnerBriefPage";
-import CyncLinkPage from "@/pages/CyncLinkPage";
-import AdminPage from "@/pages/AdminPage";
+import { useState } from "react";
 import GuestPreviewPage from "@/pages/GuestPreviewPage";
-import QuoteSplash from "@/components/QuoteSplash";
-import ScrollToTop from "@/components/ScrollToTop";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { useState, useEffect } from "react";
+import { Route, Switch, useLocation } from "wouter";
 
-// Splash fires on every app open — no session gating
-
-function AppRouter({ isPartnerView }: { isPartnerView: boolean }) {
-  if (isPartnerView) {
-    return <PartnerViewPage />;
-  }
-
-  return (
-    <Switch>
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/check-in" component={CheckInPage} />
-      <Route path="/chat" component={ChatPage} />
-      <Route path="/learn" component={LearnPage} />
-      {/* /rituals — hidden until ready */}
-      <Route path="/partner-support" component={PartnerSupportPage} />
-      {/* /community — hidden until ready */}
-      <Route path="/calendar" component={CalendarPage} />
-      <Route path="/spoons" component={SpoonTrackerPage} />
-      <Route path="/settings" component={SettingsPage} />
-      <Route component={NotFound} />
-    </Switch>
-  );
+function Demo() {
+ const [, go] = useLocation();
+ const [spoons,setSpoons]=useState(8);
+ const [shared,setShared]=useState(false);
+ const [action,setAction]=useState("");
+ const [reply,setReply]=useState("");
+ const [key,setKey]=useState(0);
+ const panel="rounded-2xl border border-[#E8B4A0]/25 bg-white/5 p-5 space-y-3";
+ const btn="rounded-xl border border-[#E8B4A0]/40 px-4 py-3 text-sm";
+ return <div className="min-h-screen bg-[#0D0B0A] text-[#F7F2EB]">
+ <header className="sticky top-0 z-50 bg-[#0D0B0A] border-b border-white/10 px-4 py-3 text-center text-xs">CYNC · Interactive concept preview · Fictional data only</header>
+ <Switch>
+ <Route path="/guest-preview"><GuestPreviewPage key={key} onSignUp={()=>go("/dashboard")}/></Route>
+ <Route><main className="max-w-lg mx-auto p-5 space-y-5">
+ <img src="/logo-mark.png" alt="Cync" className="w-16 h-16 object-contain"/>
+ <p className="text-[#E8B4A0] text-xs uppercase tracking-widest">Your rhythm. Your way.</p>
+ <h1 className="font-display text-4xl">Hey, love.</h1>
+ <p className="text-[#c4b29a]">Explore a fictional day in Cync. Nothing is saved or sent.</p>
+ <section className={panel}><p className="text-xs text-[#7A9E7E] uppercase">Sample cycle · Day 10</p><h2 className="font-display text-3xl">🌱 Bloom</h2><p>Cycle phases are estimates, not predictions of how you should feel.</p><button className={btn} onClick={()=>{setKey(k=>k+1);go("/guest-preview")}}>Try the check-in with Aunt B</button></section>
+ <section className={panel}><h2 className="font-display text-2xl">Spoon tracker</h2><p className="text-3xl">{spoons} / 12</p><div className="flex flex-wrap gap-2">{Array.from({length:12},(_,i)=><span key={i} className={i<spoons?"opacity-100":"opacity-25"}>🥄</span>)}</div><div className="flex gap-2"><button className={btn} onClick={()=>setSpoons(s=>Math.max(0,s-1))}>Spend a spoon</button><button className={btn} onClick={()=>setSpoons(s=>Math.min(12,s+1))}>Restore a spoon</button></div></section>
+ <section className={panel}><h2 className="font-display text-2xl">Aunt B</h2><p className="text-xs text-[#E8B4A0]">Scripted demo responses</p><p>What's on your mind today? Choose a sample conversation.</p>{["I feel overwhelmed","I need permission to rest","How can I ask for help?"].map((q,i)=><button key={q} className={btn+" block w-full text-left"} onClick={()=>setReply(["Pick one thing that matters today. The rest can wait.","Rest is a need, not a reward. What would make today gentler?","Try asking for one specific thing, like help with dinner."][i])}>{q}</button>)}{reply&&<p role="status" className="italic text-[#E8B4A0]">{reply}</p>}</section>
+ <section className={panel}><h2 className="font-display text-2xl">CyncLink</h2><p>Choose what a trusted person could see in a shared support view.</p><label className="flex gap-3 items-center"><input type="checkbox" checked={shared} onChange={e=>setShared(e.target.checked)}/> Share sample energy level</label><div className="rounded-xl bg-white/5 p-4"><p className="text-xs uppercase text-[#E8B4A0]">Simulated partner view</p><p>{shared?"Energy today: 5/10":"Energy: private"}</p><p>Support idea: offer to handle dinner.</p><button className={btn} onClick={()=>setAction("Sample support offer accepted. No message was sent.")}>Offer to help</button>{action&&<p role="status">{action}</p>}</div></section>
+ <button className={btn} onClick={()=>{setSpoons(8);setShared(false);setReply("");setAction("");setKey(k=>k+1)}}>Reset demo</button><p className="text-xs text-[#c4b29a]">Concept preview, not medical advice. No accounts, live AI, or external sharing.</p>
+ </main></Route></Switch></div>;
 }
-
-function LandingWrapper() {
-  const [, setLocation] = useLocation();
-  const [checking, setChecking] = useState(true);
-
-  useEffect(() => {
-    // If there's already a real (non-guest) session, skip the landing page
-    fetch("/api/auth/me", { credentials: "include" })
-      .then(r => r.ok ? r.json() : null)
-      .then(async (user) => {
-        if (user && !user.isGuest) {
-          // Real returning user — check they have a profile then send to dashboard
-          const profileRes = await fetch(`/api/profile/user/${user.id}`, { credentials: "include" });
-          if (profileRes.ok) {
-            setLocation("/dashboard");
-            return;
-          }
-        }
-        // Guest session or no session — clear stale guest localStorage and show landing
-        if (user?.isGuest) {
-          // Destroy the stale guest session so the next "Try as Guest" gets a fresh one
-          await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-        }
-        localStorage.removeItem("cycleSync_profileId");
-        setChecking(false);
-      })
-      .catch(() => setChecking(false));
-  }, [setLocation]);
-
-  const handleGetStarted = () => {
-    setLocation("/onboarding");
-  };
-
-  const handleTryAsGuest = async () => {
-    try {
-      const res = await fetch("/api/auth/guest", { method: "POST", credentials: "include" });
-      if (res.ok) {
-        localStorage.setItem("cycleSync_profileId", "guest");
-        setLocation("/guest-preview");
-      }
-    } catch (e) {
-      console.error("Guest login failed", e);
-    }
-  };
-
-  const handleSignIn = async (username: string, password: string): Promise<string | null> => {
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ username, password }),
-      });
-      if (res.ok) {
-        setLocation("/dashboard");
-        return null;
-      }
-      const data = await res.json();
-      return data.error || "Invalid username or password";
-    } catch {
-      return "Something went wrong. Please try again.";
-    }
-  };
-
-  if (checking) {
-    // Brief blank screen while we check session — avoids flash of landing for returning users
-    return null;
-  }
-
-  return (
-    <LandingPage
-      onGetStarted={handleGetStarted}
-      onTryAsGuest={handleTryAsGuest}
-      onSignIn={handleSignIn}
-    />
-  );
-}
-
-function ProtectedApp() {
-  const [isPartnerView, setIsPartnerView] = useState(false);
-  const [profileData, setProfileData] = useState<{ lastPeriodStart?: string | null; cycleLength?: number } | null>(null);
-  const [, setLocation] = useLocation();
-
-  useEffect(() => {
-    // Check session first — works for both real users and guests
-    fetch("/api/auth/me", { credentials: "include" })
-      .then(r => r.ok ? r.json() : null)
-      .then(async (user) => {
-        if (!user) {
-          // No session — check localStorage for legacy profile
-          const hasProfile = localStorage.getItem("cycleSync_profileId");
-          if (!hasProfile || hasProfile === "guest") {
-            setLocation("/onboarding");
-            return;
-          }
-          // Legacy: fetch by profile id
-          const profileRes = await fetch(`/api/profile/${hasProfile}`);
-          if (profileRes.ok) {
-            const data = await profileRes.json();
-            setProfileData({ lastPeriodStart: data.lastPeriodStart, cycleLength: data.cycleLength });
-          } else {
-            setLocation("/onboarding");
-          }
-        } else {
-          // Authenticated user (real or guest) — fetch profile by userId
-          const profileRes = await fetch(`/api/profile/user/${user.id}`);
-          if (profileRes.ok) {
-            const data = await profileRes.json();
-            setProfileData({ lastPeriodStart: data.lastPeriodStart, cycleLength: data.cycleLength });
-          } else if (!user.isGuest) {
-            setLocation("/onboarding");
-          }
-        }
-      })
-      .catch(() => setLocation("/onboarding"));
-  }, [setLocation]);
-
-  return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden">
-      {/* Transparent logo watermarks — real brand mark */}
-      <div className="fixed top-[-80px] right-[-80px] pointer-events-none select-none z-0" style={{ opacity: 0.06 }}>
-        <img src="/logo-mark.png" alt="" width={340} height={340} style={{ objectFit: 'contain' }} />
-      </div>
-      <div className="fixed bottom-[-100px] left-[-100px] pointer-events-none select-none z-0" style={{ opacity: 0.04 }}>
-        <img src="/logo-mark.png" alt="" width={420} height={420} style={{ objectFit: 'contain' }} />
-      </div>
-      <div className="fixed top-[45%] right-[2%] pointer-events-none select-none z-0" style={{ opacity: 0.03 }}>
-        <img src="/logo-mark.png" alt="" width={160} height={160} style={{ objectFit: 'contain' }} />
-      </div>
-
-      <div className="relative z-10">
-        <AppNavigation 
-          isPartnerView={isPartnerView}
-          onTogglePartnerView={() => setIsPartnerView(!isPartnerView)}
-        />
-        <AppRouter isPartnerView={isPartnerView} />
-      </div>
-    </div>
-  );
-}
-
-function GuestPreviewRoute() {
-  const [, nav] = useLocation();
-  return (
-    <GuestPreviewPage
-      onSignUp={(energy, mood) => {
-        const params = new URLSearchParams();
-        params.set("fromGuest", "true");
-        if (energy !== null) params.set("energy", String(energy));
-        if (mood) params.set("mood", mood);
-        nav(`/onboarding?${params.toString()}`);
-      }}
-    />
-  );
-}
-
-function App() {
-  const [showSplash, setShowSplash] = useState(true);
-
-  return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          {/* ScrollToTop fires on every route change — lands at top of every page */}
-          <ScrollToTop />
-          {/* Splash always fires first on every open, before any routing */}
-          {showSplash && (
-            <QuoteSplash
-              onDismiss={() => setShowSplash(false)}
-            />
-          )}
-          {!showSplash && (
-            <Switch>
-              <Route path="/" component={LandingWrapper} />
-              <Route path="/onboarding" component={OnboardingPage} />
-              <Route path="/guest-preview" component={GuestPreviewRoute} />
-              <Route path="/partner-brief" component={PartnerBriefPage} />
-              <Route path="/cynclink/:token" component={CyncLinkPage} />
-              <Route path="/admin" component={AdminPage} />
-              <Route>
-                <ProtectedApp />
-              </Route>
-            </Switch>
-          )}
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
-  );
-}
-
-export default App;
+export default function App(){return <ThemeProvider><Demo/></ThemeProvider>}
